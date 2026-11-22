@@ -21,6 +21,15 @@ Log of full-system freezes and crashes on `beast`. **Thought resolved 2026-10-21
 - No panic, oops, lockup, amdgpu timeout/reset, MCE, OOM, or coredump. pstore empty.
 - Recovered by pressing the reset button (confirmed by the user; the firmware reset reason was `BP_SYS_RST_L`). Not checked before reset: whether the mouse/audio still worked or SysRq responded.
 
+### 2026-11-17 ~03:40 EST — idle freeze
+
+- Boot `df41952433b0467b9d0bdfcf21da4ddb` (2026-11-14 07:32 – 2026-11-17 03:40, ~2d23h uptime). `last -x` shows it as `crash`.
+- The last journal line was the 03:40:32 dispatcher tick. The 03:42:52 tick never logged, so the freeze happened between 03:40:33 and 03:42:52.
+- The machine was idle: only logrotate (03:00), a Steam update check (00:03) and an ollama message (03:11) ran beforehand. No game or build. hypridle locks at 10 min and turns the display off at 11 min; there is no suspend.
+- No panic, oops, lockup, amdgpu timeout/reset, MCE, or OOM. The only coredumps are old hyprpaper/hyprpolkitagent crashes at shutdown on Nov 13–14. pstore wasn't readable without root (probably empty).
+- Firmware reset reason on the next boot: `BP_SYS_RST_L was tripped` (hard reset, same as 2026-10-05). Not checked before reset: cursor, audio, SysRq.
+- An idle freeze with no kernel logging points away from the GPU toward RAM/CPU/power instability, consistent with the GCC crashes. Also plausible: the Ryzen 3000 deep-C-state idle freeze (BIOS: Power Supply Idle Control = "Typical Current Idle").
+
 ## Related evidence (not freezes)
 
 ### BIOS update (between 2026-10-05 and 2026-10-21)
@@ -51,6 +60,7 @@ A bad RAM stick was blamed for both the 2026-10-05 freeze and the 2026-10-21 com
 ## Next steps
 
 - Check the BIOS memory settings (MSI Click BIOS: EZ Mode top-left A-XMP toggle, or Advanced/F7 → OC → Extreme Memory Profile (A-XMP)). Write down the current DRAM speed and voltage, then set A-XMP to Disabled (JEDEC speed) and redo a full-parallelism build. If the GCC crashes stop, it's the memory overclock or the memory controller, not a bad stick. Then try a middle speed.
+- When in the BIOS, also try Power Supply Idle Control = "Typical Current Idle" (the 2026-11-17 freeze was at idle). Change one thing at a time if possible.
 - If crashes continue at stock settings, test the remaining sticks one at a time under a heavy parallel build (e.g. repeated `nix build --rebuild` of a large C++ package), not just Memtest86+.
 - Before hitting reset, check whether the mouse cursor still moves and whether audio keeps playing. Then try Alt+SysRq+S/U/B (sync, remount read-only, reboot) — if that works, the kernel was alive. Needs `boot.kernel.sysctl."kernel.sysrq" = 1` (not yet set).
 - Note what was running each time. A pattern of freezes only in games points to the GPU. Freezes at idle, on the desktop, or random crashes under all-core load point to RAM/CPU. Run Memtest86+ from the GRUB menu, and suspect another stick first.

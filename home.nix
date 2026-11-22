@@ -475,6 +475,13 @@ in
         _args = [
           "hyprland.start" (lib.generators.mkLuaInline ''
             function()
+              -- uwsm waits ~15s for WAYLAND_DISPLAY and
+              -- HYPRLAND_INSTANCE_SIGNATURE to show up in the systemd
+              -- activation environment, then kills the session (back to
+              -- SDDM). Hyprland 0.57 no longer exports them itself, and
+              -- systemd.enable = false above means home-manager doesn't
+              -- either, so finalize explicitly.
+              hl.exec_cmd("uwsm finalize")
               hl.exec_cmd("hyprpaper")
               hl.exec_cmd("mako")
             end
