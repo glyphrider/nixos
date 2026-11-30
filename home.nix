@@ -590,8 +590,6 @@ in
 #        "mod + F, exec, firefox"
 #        "mod + X, exec, hyprlock"
 #        "mod + SHIFT + X, exit"
-#        ",  XF86MonBrightnessUp, exec, brightnessctl set '+5%'"
-#        ",  XF86MonBrightnessDown, exec, brightnessctl set '5%-'"
 #        "mod CONTROL, XF86TouchpadToggle, exec, toggle-touchpad"
       ];
     };
@@ -769,12 +767,16 @@ in
         color: #f38ba8;
       }
     '';
-    settings = [{
+    # Named rather than a one-element list so hosts/<name>/home.nix can add
+    # modules to this same bar (a list there would add a second bar).
+    settings.mainBar = {
       layer = "top";
       position = "top";
       modules-left = [ "hyprland/workspaces" ];
       modules-center = [ "custom/clock" ];
-      modules-right = [ "tray" "network" "wireplumber" "battery" ];
+      # battery sits before wireplumber so a module a host appends (nixie's
+      # backlight) lands next to volume; battery hides itself on the desktops.
+      modules-right = [ "tray" "network" "battery" "wireplumber" ];
       "hyprland/workspaces" = {
         format = "{id}";
       };
@@ -805,7 +807,7 @@ in
         format-icons = [ "󰂎" "󰁺" "󰁽" "󰁿" "󰁹" ];
         states = { critical = 15; };
       };
-    }];
+    };
   };
 
   # waybar's wireplumber module reads the default sink once at startup and
