@@ -1,7 +1,7 @@
 # Host-specific system config for `nixie`, layered on top of the shared
 # ../../configuration.nix.
 
-{ ... }:
+{ config, ... }:
 
 {
   # nixie is a System76 Pangolin (pang13) running System76's closed AMI-based
@@ -24,5 +24,33 @@
   services.printing = {
     enable = true;
     browsed.enable = false;
+  };
+
+  # Client for the gateway's wg1 (home-marisol) instance, for when nixie is
+  # away from home. The gateway has this host's public key
+  # (FJX+xVDoMV/ylEIA72RE4wZgsKrY067bYIZhXSm8cng=) as a peer at 10.47.12.3. The
+  # private key is unique to nixie, so it lives in its own sops file rather
+  # than being shared through ssh.yaml.
+  sops.secrets.wireguard_private_key.sopsFile = ../../secrets/wireguard.yaml;
+
+  networking.wg-quick.interfaces.home-marisol = {
+    # On demand, since on the home network it would only tunnel back to where
+    # nixie already is: systemctl start/stop wg-quick-home-marisol.
+    autostart = false;
+    address = [ "10.47.12.3/32" ];
+    dns = [ "10.47.2.5" "10.47.2.254" ];
+    privateKeyFile = config.sops.secrets.wireguard_private_key.path;
+    peers = [
+      {
+        publicKey = "qXuw1zEaYjmONqaumv1bkpSyhjqdLYmcbZ9FEapkj2Y=";
+        endpoint = "vpn.westbathdigital.com:51821";
+        # Full tunnel. ::/0 is included even though the tunnel has no IPv6
+        # address so that IPv6 traffic is dropped rather than leaking around
+        # the VPN.
+        allowedIPs = [ "0.0.0.0/0" "::/0" ];
+        # Keeps the NAT mapping alive on whatever network nixie is behind.
+        persistentKeepalive = 25;
+      }
+    ];
   };
 }
