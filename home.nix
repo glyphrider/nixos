@@ -33,6 +33,10 @@ let
       version = "11-11";
       sha256 = "1hd35kzhilwqb2crh33i2nz5r4pv7dzxv2pspfl9lw55mmn9i1da";
     }
+    {
+      version = "11-16";
+      sha256 = "0vfz3kq65kk5n7cbyklwj2b65fhdrh9ylfz0p9lnw8b1zqrpwhfw";
+    }
   ];
 
   # Not in nixpkgs; built from source since it's not published for `nix run`
