@@ -544,6 +544,14 @@ in
     };
   };
 
+  # Makes ghostty the terminal that apps launch (file managers' "open
+  # terminal here", Terminal=true desktop entries) via xdg-terminal-exec.
+  # fuzzel and $TERMINAL (uwsm/env below) are pointed at it separately.
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = [ "com.mitchellh.ghostty.desktop" ];
+  };
+
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;
@@ -1058,6 +1066,7 @@ in
     lines=8
     border-radius=8
     border-width=3
+    terminal=ghostty -e
 
     [colors]
     background=000000bb
@@ -1073,8 +1082,10 @@ in
   # session. uwsm sources this file before starting Hyprland and forwards the
   # variable into the systemd/D-Bus activation environment, so every app
   # launched in the session (terminals, launchers, etc.) inherits it.
+  # TERMINAL rides along the same way, for scripts and tools that read it.
   xdg.configFile."uwsm/env".text = ''
     export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gnupg/S.gpg-agent.ssh"
+    export TERMINAL=ghostty
   '';
 
   # `monitors` (the output names hyprpaper should paint) is a per-host
