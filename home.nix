@@ -669,6 +669,15 @@ in
               ''hl.dsp.exec_cmd('mkdir -p ~/Pictures/screenshots && grim -g "$(slurp)" ~/Pictures/screenshots/$(date +%Y%m%d-%H%M%S).png')'')
           ];
         }
+        # Goes through loginctl rather than running hyprlock directly so
+        # hypridle's lock_cmd ("pidof hyprlock || hyprlock") applies and a
+        # second press can't stack another locker on top.
+        {
+          _args = [
+            "SUPER + X"
+            (lib.generators.mkLuaInline "hl.dsp.exec_cmd('loginctl lock-session')")
+          ];
+        }
         # locked: still works with hyprlock up. repeating: holding the key
         # keeps stepping. -l 1 caps raise at 100% (wpctl otherwise overdrives).
         {
@@ -700,7 +709,6 @@ in
 #        "mod + R, exec, fuzzel"
 #        "mod + D, exec, tofi-drun --drun-launch=true"
 #        "mod + F, exec, firefox"
-#        "mod + X, exec, hyprlock"
 #        "mod + SHIFT + X, exit"
 #        "mod CONTROL, XF86TouchpadToggle, exec, toggle-touchpad"
       ];
