@@ -840,8 +840,10 @@ in
         font-family: "Noto Sans Nerd Font";
         font-size: 14px;
       }
+      /* 0.6 matches the terminals' effective shade: their 0.85 background
+         alpha times Hyprland's 0.75 window opacity rule. */
       window#waybar {
-        background: rgba(0, 0, 0, 0.45);
+        background: rgba(0, 0, 0, 0.6);
         color: #ffffff;
       }
       #workspaces button {
