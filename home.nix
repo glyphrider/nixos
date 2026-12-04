@@ -383,8 +383,42 @@ in
 
       {
         plugin = catppuccin;
+        # The plugin is kept for its layout (rounded tabs, status modules),
+        # but its palette is replaced with foot's West-Bath-Digital one. Its
+        # flavor files set every @thm_* with `set -ogq` (only if unset), so
+        # setting them here, before run-shell, takes precedence.
         extraConfig = ''
-          set -g @catppuccin_flavour 'macchiato'
+          set -g @thm_bg "#08152f"
+          set -g @thm_fg "#f4ede3"
+          set -g @thm_rosewater "#f4ede3"
+          set -g @thm_flamingo "#ff5c73"
+          set -g @thm_pink "#ee8ee6"
+          set -g @thm_mauve "#d16bc9"
+          set -g @thm_red "#e0344f"
+          set -g @thm_maroon "#ff5c73"
+          set -g @thm_peach "#c9a063"
+          set -g @thm_yellow "#e8b55a"
+          set -g @thm_green "#5fd38d"
+          set -g @thm_teal "#3fd0e0"
+          set -g @thm_sky "#6fe8f5"
+          set -g @thm_sapphire "#4c9aff"
+          set -g @thm_blue "#4c9aff"
+          set -g @thm_lavender "#7ab8ff"
+          set -g @thm_subtext_1 "#b5afa6"
+          set -g @thm_subtext_0 "#c8c2b8"
+          set -g @thm_overlay_2 "#8090b5"
+          set -g @thm_overlay_1 "#6d7fa8"
+          set -g @thm_overlay_0 "#5b6e9a"
+          set -g @thm_surface_2 "#2e4580"
+          set -g @thm_surface_1 "#21366b"
+          set -g @thm_surface_0 "#16295a"
+          set -g @thm_mantle "#0a1a3e"
+          set -g @thm_crust "#08152f"
+          # Current window's number in the gold of foot's cursor, not mauve.
+          set -g @catppuccin_window_current_number_color "#{@thm_peach}"
+          # Solid bar in the same navy as the status modules' text segments,
+          # so the whole bar reads as one strip.
+          set -g @catppuccin_status_background "#{@thm_surface_0}"
           set -g @catppuccin_window_status_style 'rounded'
           set -g @catppuccin_window_flags 'icon'
           run-shell "${pkgs.tmuxPlugins.catppuccin}/share/tmux-plugins/catppuccin/catppuccin.tmux"
@@ -437,9 +471,43 @@ in
     };
   };
 
+  # Palette pulled from the West-Bath-Digital-Dark wallpaper: the cream
+  # stripe is the foreground, the maroon stripe the selection, and the gold
+  # pinstripe the cursor. The background is mostly opaque black, leaving
+  # only a hint of the navy wallpaper showing through, so the ANSI colors
+  # are deliberately saturated (rather than catppuccin's pastels) to read
+  # crisply against that near-black navy.
   programs.foot = {
     enable = true;
-    settings.main.font = "NotoSansM Nerd Font Mono:size=12";
+    settings = {
+      main.font = "NotoSansM Nerd Font Mono:size=12";
+      colors-dark = {
+        background = "000000";
+        alpha = "0.85";
+        foreground = "f4ede3";
+        cursor = "000000 c9a063";
+        selection-background = "691a2c";
+        selection-foreground = "f4ede3";
+
+        regular0 = "08152f"; # black
+        regular1 = "e0344f"; # red
+        regular2 = "5fd38d"; # green
+        regular3 = "e8b55a"; # yellow
+        regular4 = "4c9aff"; # blue
+        regular5 = "d16bc9"; # magenta
+        regular6 = "3fd0e0"; # cyan
+        regular7 = "d8d2c8"; # white
+
+        bright0 = "5b6e9a"; # black
+        bright1 = "ff5c73"; # red
+        bright2 = "7ef0a8"; # green
+        bright3 = "ffd27a"; # yellow
+        bright4 = "7ab8ff"; # blue
+        bright5 = "ee8ee6"; # magenta
+        bright6 = "6fe8f5"; # cyan
+        bright7 = "fbf7f0"; # white
+      };
+    };
   };
 
   programs.fzf = {
