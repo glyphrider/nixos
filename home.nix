@@ -1,9 +1,15 @@
 { inputs, config, pkgs, lib, monitors, ... }:
 
 let
-  wallpaper = pkgs.runCommand "wallpaper-nix-nineish-catppuccin-macchiato" { } ''
-    cp ${./wallpapers/nix-wallpaper-nineish-catppuccin-macchiato.png} $out
+  # All wallpapers live in one store path so the ones hyprpaper isn't using
+  # stay installed (and safe from GC) alongside the one it is.
+  wallpapers = pkgs.runCommand "wallpapers" { } ''
+    mkdir -p $out
+    cp ${./wallpapers/West-Bath-Digital-Dark-4K.png} $out/West-Bath-Digital-Dark-4K.png
+    cp ${./wallpapers/West-Bath-Digital-Light-4K.png} $out/West-Bath-Digital-Light-4K.png
+    cp ${./wallpapers/nix-wallpaper-nineish-catppuccin-macchiato.png} $out/nix-wallpaper-nineish-catppuccin-macchiato.png
   '';
+  wallpaper = "${wallpapers}/West-Bath-Digital-Dark-4K.png";
 
   mkGEProton =
     { version, sha256 }:
