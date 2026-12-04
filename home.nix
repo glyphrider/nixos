@@ -11,6 +11,33 @@ let
   '';
   wallpaper = "${wallpapers}/West-Bath-Digital-Dark-4K.png";
 
+  # Terminal font and palette, shared by foot, ghostty, and kitty so they
+  # stay identical. Colors are pulled from the West-Bath-Digital-Dark
+  # wallpaper: the cream stripe is the foreground, the maroon stripe the
+  # selection, and the gold pinstripe the cursor. The background is mostly
+  # opaque black, leaving only a hint of the navy wallpaper showing through,
+  # so the ANSI colors are deliberately saturated (rather than catppuccin's
+  # pastels) to read crisply against that near-black navy.
+  term = {
+    font = "NotoSansM Nerd Font Mono";
+    fontSize = 12;
+    background = "000000";
+    opacity = "0.85";
+    foreground = "f4ede3";
+    cursor = "c9a063";
+    selectionBackground = "691a2c";
+    selectionForeground = "f4ede3";
+    # ANSI 0-15: black, red, green, yellow, blue, magenta, cyan, white,
+    # then the bright variants in the same order.
+    palette = [
+      "08152f" "e0344f" "5fd38d" "e8b55a" "4c9aff" "d16bc9" "3fd0e0" "d8d2c8"
+      "5b6e9a" "ff5c73" "7ef0a8" "ffd27a" "7ab8ff" "ee8ee6" "6fe8f5" "fbf7f0"
+    ];
+  };
+  # Turns term.palette into one attribute per color, named by `name i`.
+  termPaletteAttrs =
+    name: lib.listToAttrs (lib.imap0 (i: c: lib.nameValuePair (name i) c) term.palette);
+
   mkGEProton =
     { version, sha256 }:
     pkgs.stdenv.mkDerivation {
@@ -330,7 +357,7 @@ in
     ];
     extraConfig = ''
       (load-theme 'adwaita-dark t)
-      ;; Same font as kitty/foot. Via default-frame-alist rather than
+      ;; Same font as the terminals (`term`). Via default-frame-alist rather than
       ;; set-face-attribute so it also reaches emacsclient frames, which the
       ;; daemon creates after init has run.
       (add-to-list 'default-frame-alist '(font . "NotoSansM Nerd Font Mono-12"))
@@ -463,50 +490,57 @@ in
     '';
   };
 
+  # Font and colors come from `term` (top of file), shared with foot/ghostty.
   programs.kitty = {
     enable = true;
     font = {
-      name = "NotoSansM Nerd Font Mono";
-      size = 12;
+      name = term.font;
+      size = term.fontSize;
     };
+    settings = {
+      background = "#${term.background}";
+      background_opacity = term.opacity;
+      foreground = "#${term.foreground}";
+      cursor = "#${term.cursor}";
+      cursor_text_color = "#${term.background}";
+      selection_background = "#${term.selectionBackground}";
+      selection_foreground = "#${term.selectionForeground}";
+    } // lib.mapAttrs (_: c: "#${c}") (termPaletteAttrs (i: "color${toString i}"));
   };
 
-  # Palette pulled from the West-Bath-Digital-Dark wallpaper: the cream
-  # stripe is the foreground, the maroon stripe the selection, and the gold
-  # pinstripe the cursor. The background is mostly opaque black, leaving
-  # only a hint of the navy wallpaper showing through, so the ANSI colors
-  # are deliberately saturated (rather than catppuccin's pastels) to read
-  # crisply against that near-black navy.
+  # Font and colors come from `term` (top of file), shared with ghostty/kitty.
   programs.foot = {
     enable = true;
     settings = {
-      main.font = "NotoSansM Nerd Font Mono:size=12";
+      main.font = "${term.font}:size=${toString term.fontSize}";
       colors-dark = {
-        background = "000000";
-        alpha = "0.85";
-        foreground = "f4ede3";
-        cursor = "000000 c9a063";
-        selection-background = "691a2c";
-        selection-foreground = "f4ede3";
+        inherit (term) background foreground;
+        alpha = term.opacity;
+        cursor = "${term.background} ${term.cursor}";
+        selection-background = term.selectionBackground;
+        selection-foreground = term.selectionForeground;
+      } // termPaletteAttrs (
+        i: if i < 8 then "regular${toString i}" else "bright${toString (i - 8)}"
+      );
+    };
+  };
 
-        regular0 = "08152f"; # black
-        regular1 = "e0344f"; # red
-        regular2 = "5fd38d"; # green
-        regular3 = "e8b55a"; # yellow
-        regular4 = "4c9aff"; # blue
-        regular5 = "d16bc9"; # magenta
-        regular6 = "3fd0e0"; # cyan
-        regular7 = "d8d2c8"; # white
-
-        bright0 = "5b6e9a"; # black
-        bright1 = "ff5c73"; # red
-        bright2 = "7ef0a8"; # green
-        bright3 = "ffd27a"; # yellow
-        bright4 = "7ab8ff"; # blue
-        bright5 = "ee8ee6"; # magenta
-        bright6 = "6fe8f5"; # cyan
-        bright7 = "fbf7f0"; # white
-      };
+  # Default terminal (SUPER+Return). Font and colors come from `term` (top
+  # of file), shared with foot/kitty.
+  programs.ghostty = {
+    enable = true;
+    enableZshIntegration = true;
+    settings = {
+      font-family = term.font;
+      font-size = term.fontSize;
+      background = term.background;
+      background-opacity = term.opacity;
+      foreground = term.foreground;
+      cursor-color = term.cursor;
+      cursor-text = term.background;
+      selection-background = term.selectionBackground;
+      selection-foreground = term.selectionForeground;
+      palette = lib.imap0 (i: c: "${toString i}=#${c}") term.palette;
     };
   };
 
@@ -566,7 +600,7 @@ in
         {
           _args = [
             "SUPER + Return"
-            (lib.generators.mkLuaInline "hl.dsp.exec_cmd('foot')")
+            (lib.generators.mkLuaInline "hl.dsp.exec_cmd('ghostty')")
           ];
         }
         {
@@ -694,6 +728,10 @@ in
       })
       hl.window_rule({
         match = { class = "foot" },
+        opacity = "0.75 0.75"
+      })
+      hl.window_rule({
+        match = { class = "com.mitchellh.ghostty" },
         opacity = "0.75 0.75"
       })
       hl.window_rule({
