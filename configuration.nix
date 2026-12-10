@@ -94,7 +94,15 @@ in
   zramSwap = {
     enable = true;
     algorithm = "zstd";
-    memoryPercent = 50;
+    memoryPercent = 25;
+  };
+  # zram is the only swap on every host, and swapping to it is far cheaper
+  # than evicting page cache and re-reading from disk. So bias the kernel
+  # toward swapping (values above 100 are valid since 5.8 for this case), and
+  # disable swap read-ahead, which only adds latency when there's no seek cost.
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 180;
+    "vm.page-cluster" = 0;
   };
 
   services.ollama = {
