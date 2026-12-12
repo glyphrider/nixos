@@ -53,6 +53,12 @@ Log of full-system freezes and crashes on `beast`. **Thought resolved 2026-10-21
 - No coredumps today, and no MCE/EDAC/kernel trap messages on this boot. Stack limit is 8192 KB (default).
 - The remaining RAM has passed Memtest86+ (per the user). Memtest doesn't load the CPU's memory controller the way an all-core build does, and the A-XMP/PBO settings after the BIOS update still haven't been checked.
 
+### By 2026-12-12 — RAM replaced
+
+- The user replaced the faulty RAM. beast is back to 128 GB (the kernel sees 125 GiB). The new set passed Memtest86+ several times.
+- Not recorded: whether A-XMP/PBO were changed at the same time. If they were, a clean build can't be credited to the RAM alone.
+- Test: a full from-source build of beast, with no substituters, at full parallelism (32 threads), seeded from `hex0` (needs the `nixpkgs.config.rewriteURL` GNU-mirror workaround in `configuration.nix`). This is far more all-core compile load than any earlier build. Plan agreed with the user: if GCC crashes again with the new RAM, move the build to stealth and treat it as a beast hardware problem (CPU/memory controller/board/PSU), not RAM.
+
 ## Earlier conclusion (2026-10-21)
 
 A bad RAM stick was blamed for both the 2026-10-05 freeze and the 2026-10-21 compiler crashes. The user removed it, and beast now runs with 64 GB. No config changes were needed. The Memtest86+ GRUB entry in `configuration.nix` was added during this investigation and stays. The 2026-10-26 recurrence shows the removed stick was at most part of the cause.
