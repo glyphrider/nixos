@@ -179,7 +179,7 @@ in
     grim
     slurp
     jq
-    inputs.hyprpaper.packages.${pkgs.stdenv.hostPlatform.system}.hyprpaper
+    hyprpaper
     google-chrome
     rpi-imager
     discord

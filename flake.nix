@@ -67,7 +67,21 @@
             ./hosts/${hostname}/hardware-configuration.nix
             ./hosts/${hostname}/configuration.nix
             { networking.hostName = hostname; }
-            { nixpkgs.overlays = [ nur.overlays.default ]; }
+            # Hyprland and hyprpaper come in through their overlays, not
+            # their `packages` outputs. Those are built from the flake's own
+            # nixpkgs instance with default config, so they miss our
+            # nixpkgs.config (rewriteURL in particular) and pull in a second,
+            # unconfigured stdenv bootstrap.
+            {
+              nixpkgs.overlays = [
+                nur.overlays.default
+                # hyprland-packages, not default: default expects Hyprland's
+                # own libraries (hyprtoolkit-lua, …) to already be in nixpkgs.
+                hyprland.overlays.hyprland-packages
+                hyprland.overlays.hyprland-extras
+                hyprpaper.overlays.default
+              ];
+            }
             inputs.sops-nix.nixosModules.sops
             ./sops.nix
             home-manager.nixosModules.default
