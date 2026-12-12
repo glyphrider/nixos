@@ -31,6 +31,22 @@ in
 
   nixpkgs.config.allowUnfree = true;
 
+  # ftpmirror.gnu.org redirects to a "nearby" mirror, and in Dec 2026 that
+  # was mirror.keystealth.org, whose TLS cert doesn't match its hostname.
+  # The stdenv bootstrap fetches with <nix/fetchurl.nix>, which takes only
+  # the first mirror of mirror://gnu, so it never falls back and the build
+  # fails. This only matters when sources aren't substituted from
+  # cache.nixos.org. Pin the canonical GNU server instead. Every fetch is
+  # still checked against its pinned hash, so the server doesn't change the
+  # output, and rewriting a fixed-output fetch leaves its store path (and
+  # everything downstream) unchanged.
+  nixpkgs.config.rewriteURL =
+    url:
+    builtins.replaceStrings
+      [ "mirror://gnu/" "https://ftpmirror.gnu.org/" ]
+      [ "https://ftp.gnu.org/gnu/" "https://ftp.gnu.org/gnu/" ]
+      url;
+
   boot.loader.systemd-boot.enable = false;
   boot.loader.grub = {
     enable = true;
