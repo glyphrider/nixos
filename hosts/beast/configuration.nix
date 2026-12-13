@@ -27,4 +27,35 @@
   services.udev.extraRules = ''
     SUBSYSTEM=="scsi_generic", ATTRS{type}=="5", GROUP="cdrom", MODE="0660"
   '';
+
+  # Nix's defaults (max-jobs = auto, cores = 0) let 32 builds each run
+  # make -j32 on beast's 32 threads: up to ~1,024 compile jobs at once.
+  # In a full from-source build that pushed load past 100 and made
+  # timing-sensitive tests fail (openapv's decode_unconst, pytest-timeout).
+  # 8 x 8 = 64 oversubscribes 2x on purpose, since many build phases
+  # (configure, linking, serial tests) don't use all their cores.
+  # Tied to this CPU's thread count, so it lives here rather than in the
+  # shared config.
+  #
+  # substitute = false: beast builds everything from source, starting from
+  # nixpkgs' hex0 seed, instead of downloading Hydra's binaries. Sources
+  # then come from upstream too, so a flaky or overloaded upstream server
+  # can fail a build. For a one-off, pass --option substitute true, or copy
+  # just the sources (fixed-output paths, which are hash-checked) from
+  # cache.nixos.org with nix copy.
+  #
+  # keep-outputs = true: GC keeps the build-time dependencies of everything
+  # live (sources, compilers, the bootstrap chain), not just runtime closures.
+  # Without it, GC deletes stage0-posix-source, which Nix can't fetch or
+  # build (its builder fails on purpose; see nixpkgs'
+  # minimal-bootstrap/stage0-posix/bootstrap-sources.nix), so with substitute
+  # = false the next stdenv change couldn't be bootstrapped. It also means a
+  # stdenv change rebuilds from the last still-valid stage instead of from
+  # hex0, and sources aren't downloaded again. Costs tens of GB of disk.
+  nix.settings = {
+    max-jobs = 8;
+    cores = 8;
+    substitute = false;
+    keep-outputs = true;
+  };
 }
