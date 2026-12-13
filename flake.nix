@@ -12,9 +12,51 @@
       url = "github:hyprwm/Hyprland";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # The other hypr* tools come from their own flakes too, so they track
+    # upstream like Hyprland does instead of lagging in nixpkgs (nixpkgs'
+    # hyprlock 0.9.7 doesn't compile against Hyprland's newer hyprgraphics;
+    # upstream fixed it in 0.9.8). Their library inputs follow Hyprland's,
+    # so the lock holds one copy of each library, the same one the overlays
+    # build against.
     hyprpaper = {
       url = "github:hyprwm/hyprpaper";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "hyprland/systems";
+      inputs.aquamarine.follows = "hyprland/aquamarine";
+      inputs.hyprgraphics.follows = "hyprland/hyprgraphics";
+      inputs.hyprlang.follows = "hyprland/hyprlang";
+      inputs.hyprtoolkit.follows = "hyprland/hyprtoolkit";
+      inputs.hyprutils.follows = "hyprland/hyprutils";
+      inputs.hyprwayland-scanner.follows = "hyprland/hyprwayland-scanner";
+      inputs.hyprwire.follows = "hyprland/hyprwire";
+    };
+    hyprlock = {
+      url = "github:hyprwm/hyprlock";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "hyprland/systems";
+      inputs.hyprgraphics.follows = "hyprland/hyprgraphics";
+      inputs.hyprlang.follows = "hyprland/hyprlang";
+      inputs.hyprutils.follows = "hyprland/hyprutils";
+      inputs.hyprwayland-scanner.follows = "hyprland/hyprwayland-scanner";
+    };
+    hypridle = {
+      url = "github:hyprwm/hypridle";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "hyprland/systems";
+      inputs.hyprland-protocols.follows = "hyprland/hyprland-protocols";
+      inputs.hyprlang.follows = "hyprland/hyprlang";
+      inputs.hyprutils.follows = "hyprland/hyprutils";
+      inputs.hyprwayland-scanner.follows = "hyprland/hyprwayland-scanner";
+    };
+    hyprpolkitagent = {
+      url = "github:hyprwm/hyprpolkitagent";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "hyprland/systems";
+      inputs.aquamarine.follows = "hyprland/aquamarine";
+      inputs.hyprgraphics.follows = "hyprland/hyprgraphics";
+      inputs.hyprlang.follows = "hyprland/hyprlang";
+      inputs.hyprtoolkit.follows = "hyprland/hyprtoolkit";
+      inputs.hyprutils.follows = "hyprland/hyprutils";
     };
     nvim-config = {
       url = "github:glyphrider/kickstart.nvim";
@@ -67,7 +109,7 @@
             ./hosts/${hostname}/hardware-configuration.nix
             ./hosts/${hostname}/configuration.nix
             { networking.hostName = hostname; }
-            # Hyprland and hyprpaper come in through their overlays, not
+            # Hyprland and the hypr* tools come in through their overlays, not
             # their `packages` outputs. Those are built from the flake's own
             # nixpkgs instance with default config, so they miss our
             # nixpkgs.config (rewriteURL in particular) and pull in a second,
@@ -79,7 +121,12 @@
                 # own libraries (hyprtoolkit-lua, …) to already be in nixpkgs.
                 hyprland.overlays.hyprland-packages
                 hyprland.overlays.hyprland-extras
-                hyprpaper.overlays.default
+                # Each of these adds only its own package (their -with-deps
+                # variants would replace Hyprland's libraries).
+                inputs.hyprpaper.overlays.default
+                inputs.hyprlock.overlays.default
+                inputs.hypridle.overlays.default
+                inputs.hyprpolkitagent.overlays.default
               ];
             }
             inputs.sops-nix.nixosModules.sops
