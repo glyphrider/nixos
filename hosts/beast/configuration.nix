@@ -52,10 +52,21 @@
   # = false the next stdenv change couldn't be bootstrapped. It also means a
   # stdenv change rebuilds from the last still-valid stage instead of from
   # hex0, and sources aren't downloaded again. Costs tens of GB of disk.
+  #
+  # max-silent-time = 3600: fail any build that prints nothing for an hour.
+  # nixpkgs runs haddock with -j$NIX_BUILD_CORES, and GHC's runtime
+  # occasionally deadlocks with many capabilities
+  # (https://gitlab.haskell.org/ghc/ghc/-/issues/21539). In the from-source
+  # build, transformers-compat, th-abstraction and filepattern each hung in
+  # haddockPhase for 11+ hours with no CPU use; a retry passed every time.
+  # This turns a hang into a failure that --keep-going moves past and a re-run
+  # retries. Changing haddock's -j instead would change every Haskell
+  # derivation's hash, losing the match with Hydra's outputs.
   nix.settings = {
     max-jobs = 8;
     cores = 8;
     substitute = false;
     keep-outputs = true;
+    max-silent-time = 3600;
   };
 }
