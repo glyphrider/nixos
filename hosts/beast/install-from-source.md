@@ -72,16 +72,18 @@ Swap stays zram only, as before.
      | awk '{s+=$2} END {printf "%.0f GB to copy\n", s/1e9}'
    ```
 
-3. **Save system state that isn't in the config or `/home`:**
+3. **Optional: save the machine key,** to skip the YubiKey pass (step 3.4):
 
    ```
    sudo mkdir -p /mnt/store/system-backup
-   sudo cp -a /etc/ssh/ssh_host_* /mnt/store/system-backup/
-   sudo cp -a /var/lib/sops-nix/key.txt /mnt/store/system-backup/   # optional, see step 3.5
+   sudo cp -a /var/lib/sops-nix/key.txt /mnt/store/system-backup/
    ```
 
-   The host keys stop other machines warning that beast's key changed. The
-   machine key is secret: it's fine on this local disk, but never put it in git.
+   Without it, the first switch gets the same key from sops with the YubiKey.
+   The key is secret: it's fine on this local disk, but never put it in git.
+   SSH host keys aren't saved: beast gets fresh ones, so other machines will
+   warn once that its key changed (remove the old line from their
+   `known_hosts`).
 
 4. **Final home backup,** with Chrome closed:
 
@@ -179,20 +181,15 @@ Boot the NixOS minimal installer **in UEFI mode** (check with
    stop and check. Expect a sops error near the end: the machine key isn't
    there yet. Set the root password when asked.
 
-4. **Restore system state:**
-
-   ```
-   cp -a /ssd/system-backup/ssh_host_* /mnt/etc/ssh/
-   ```
-
-5. **Optional, skips the YubiKey pass:** restore the machine key.
+4. **Optional, skips the YubiKey pass:** restore the machine key, if you
+   saved it in step 1.3.
 
    ```
    install -d -m 700 /mnt/var/lib/sops-nix
    install -m 600 /ssd/system-backup/key.txt /mnt/var/lib/sops-nix/key.txt
    ```
 
-6. `umount -R /mnt /ssd` and reboot into the new system.
+5. `umount -R /mnt /ssd` and reboot into the new system.
 
 ## 4. First boot
 
@@ -215,7 +212,7 @@ Boot the NixOS minimal installer **in UEFI mode** (check with
    nixos-rebuild --sudo --flake .#beast switch    # second run, for pcscd
    ```
 
-   Skip the YubiKey if you restored `key.txt` in step 3.5. Neither run should
+   Skip the YubiKey if you restored `key.txt` in step 3.4. Neither run should
    build more than a handful of derivations.
 
 3. **Restore `/home`:**
