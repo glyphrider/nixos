@@ -21,7 +21,7 @@ A NixOS flake configuration serving three hosts, `stealth` (desktop), `nixie` (l
 - `ssh/` — SSH public keys, installed into `~/.ssh` by `home.nix`. The RSA keys are retained for reaching old systems but deliberately left out of `authorizedKeys` in `configuration.nix`.
 - `wallpapers/` — static image assets referenced from `home.nix`.
 - `pictures/` — static image assets other than wallpapers (e.g. the SDDM login-screen avatar) referenced from `home.nix`.
-- `guix/stealth/` — Guix System experiment for stealth: `config.scm`, plus `README.md` (install steps, status, and the git-fetch workaround in `fetch-guix-history.sh`). `config.scm` is the config, which is running Guix as an experiment (console-only bare-bones system built from source, no substitutes). Not part of the flake; stealth's NixOS config stays in place, kept evaluating, so NixOS can be reinstalled there.
+- `guix/stealth/` — Guix System experiment for stealth (console-only bare-bones system built from source, no substitutes; paused): `config.scm`, `README.md` (status, install steps, and why `guix pull` stalled), and `fetch-guix-history.sh` (the workaround). Not part of the flake; stealth's NixOS config stays in place, kept evaluating, so NixOS can be reinstalled there.
 
 ## Commands
 
